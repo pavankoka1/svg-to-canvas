@@ -1,0 +1,41 @@
+/* Ported from /games/pachinkoparadise/src/components/booster/Booster.module.css */
+
+.booster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 32 / 25;
+  max-width: 100%;
+}
+
+.booster__firstLayer {
+  width: 100%;
+  height: 100%;
+}
+
+.booster__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+.booster__svg_hoistedLightweight {
+  filter: drop-shadow(
+      var(--pp-booster-blob-dx, 1.2px) var(--pp-booster-blob-dy, 1.2px) 0
+        var(--pp-booster-blob-color, rgba(0, 0, 0, 0.24))
+    )
+    drop-shadow(0.5px 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.booster__value {
+  font-family: "PP-plinko-new-ui";
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  dominant-baseline: middle;
+}
+
+.booster__sign {
+  font-family: "PP-plinko-new-ui";
+  font-size: 0.85em;
+}
