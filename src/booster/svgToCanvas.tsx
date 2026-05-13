@@ -152,9 +152,22 @@ async function rasterize(
     pixelHeight,
     fontDataUrl,
   );
+  return rasterizeSvgString(svgString, pixelWidth, pixelHeight);
+}
 
-  // SVG must be UTF-8 safe; `encodeURIComponent` plus `data:image/svg+xml`
-  // is the most reliable transport across browsers (no base64 round-trip).
+/**
+ * Generic SVG-string → offscreen-canvas pipeline.
+ *
+ * Exported so the tutorial (and any other caller) can rasterize an
+ * arbitrary SVG string with the same code path the booster pipeline
+ * uses: `data:image/svg+xml` URL → `Image` → `await img.decode()` →
+ * `drawImage` onto a fresh `HTMLCanvasElement`.
+ */
+export async function rasterizeSvgString(
+  svgString: string,
+  pixelWidth: number,
+  pixelHeight: number,
+): Promise<HTMLCanvasElement> {
   const dataUrl =
     "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
 
@@ -181,6 +194,25 @@ async function rasterize(
   return canvas;
 }
 
+/**
+ * Build the SVG string the rasterizer feeds into the pipeline.
+ *
+ * `options.embedStyles` controls whether the inline `<style>` block
+ * (the woff2 `@font-face` + the booster's CSS-module class rules) is
+ * spliced into the result. The full pipeline always runs with it on;
+ * the tutorial flips it off to demonstrate the "before" — what the
+ * rasterizer sees if you don't bridge the SVG-in-img sandbox.
+ *
+ * `options.includeSizeAttrs` controls whether explicit width/height
+ * attributes are added to the `<svg>` tag. The tutorial uses `false`
+ * to show the raw `renderToStaticMarkup` output, then `true` to show
+ * what the rasterizer actually consumes.
+ */
+export type BuildBoosterSvgOptions = {
+  embedStyles?: boolean;
+  includeSizeAttrs?: boolean;
+};
+
 /* ----------------------------- SVG string building ----------------------------- */
 
 const FILL_CLASS = BOOSTER_CLASS_NAMES.value;
@@ -202,7 +234,10 @@ export function buildBoosterSvgString(
   pixelWidth: number,
   pixelHeight: number,
   fontDataUrl: string,
+  options: BuildBoosterSvgOptions = {},
 ): string {
+  const embedStyles = options.embedStyles ?? true;
+  const includeSizeAttrs = options.includeSizeAttrs ?? true;
   const resolved = resolveProps(props);
   const { value, color, active, isPrefix } = resolved;
 
@@ -256,19 +291,25 @@ export function buildBoosterSvgString(
   //    placing it before <defs> keeps the regex simple and the result
   //    valid SVG.
   const fontFamily = getBoosterFontFamily();
-  const styleBlock =
-    `<style>` +
-    `@font-face{font-family:'${fontFamily}';font-style:normal;font-weight:normal;` +
-    `src:url(${fontDataUrl}) format('woff2');}` +
-    `.${SVG_CLASS}{shape-rendering:geometricPrecision;text-rendering:geometricPrecision;}` +
-    `.${FILL_CLASS}{font-family:'${fontFamily}';stroke-linejoin:round;paint-order:stroke fill;dominant-baseline:middle;}` +
-    `.${SIGN_CLASS}{font-family:'${fontFamily}';font-size:0.85em;}` +
-    `</style>`;
+  const styleBlock = embedStyles
+    ? `<style>` +
+      `@font-face{font-family:'${fontFamily}';font-style:normal;font-weight:normal;` +
+      `src:url(${fontDataUrl}) format('woff2');}` +
+      `.${SVG_CLASS}{shape-rendering:geometricPrecision;text-rendering:geometricPrecision;}` +
+      `.${FILL_CLASS}{font-family:'${fontFamily}';stroke-linejoin:round;paint-order:stroke fill;dominant-baseline:middle;}` +
+      `.${SIGN_CLASS}{font-family:'${fontFamily}';font-size:0.85em;}` +
+      `</style>`
+    : "";
+
+  const sizeAttrs = includeSizeAttrs
+    ? ` width="${pixelWidth}" height="${pixelHeight}"`
+    : "";
+
+  if (!styleBlock && !sizeAttrs) return raw;
 
   return raw.replace(
     /<svg([^>]*)>/,
-    (_match, attrs: string) =>
-      `<svg${attrs} width="${pixelWidth}" height="${pixelHeight}">${styleBlock}`,
+    (_match, attrs: string) => `<svg${attrs}${sizeAttrs}>${styleBlock}`,
   );
 }
 

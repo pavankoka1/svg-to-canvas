@@ -130,6 +130,101 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
+/* -----------------------------------------------------------------
+ * Interactive primitives — every clickable surface uses one of these
+ * so users always see hover/active/focus feedback.
+ * ----------------------------------------------------------------- */
+
+.btn {
+  --btn-bg: var(--color-bg-elev);
+  --btn-bg-hover: var(--color-bg-panel);
+  --btn-border: var(--color-border);
+  --btn-border-hover: var(--color-border-strong);
+  --btn-fg: var(--color-fg-dim);
+  --btn-fg-hover: var(--color-fg);
+
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 100ms ease,
+    box-shadow 140ms ease;
+}
+
+.btn:hover {
+  background: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+  color: var(--btn-fg-hover);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn--primary {
+  --btn-bg: var(--color-accent-soft);
+  --btn-bg-hover: rgba(253, 208, 29, 0.22);
+  --btn-border: var(--color-accent);
+  --btn-border-hover: var(--color-accent);
+  --btn-fg: var(--color-accent);
+  --btn-fg-hover: var(--color-gold);
+  box-shadow: 0 6px 18px -10px rgba(253, 208, 29, 0.55);
+}
+
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-bg-hover: rgba(255, 255, 255, 0.04);
+}
+
+.btn--sm {
+  padding: 0.35rem 0.65rem;
+  font-size: 12px;
+}
+
+.btn--xs {
+  padding: 0.25rem 0.55rem;
+  font-size: 11px;
+  border-radius: 0.5rem;
+}
+
+.btn--stretch {
+  flex: 1 1 auto;
+}
+
+/* Link variant — keeps the same affordance for jump-to-anchor links. */
+.btn-link {
+  text-decoration: none;
+}
+
 @keyframes float-glow {
   0%, 100% {
     filter: drop-shadow(0 8px 24px rgba(253, 208, 29, 0.18));
@@ -141,4 +236,439 @@ body {
 
 .hero-glow {
   animation: float-glow 3.5s ease-in-out infinite;
+}
+
+/* -----------------------------------------------------------------
+ * Logo — top-left wordmark pinned to the viewport, mirrors the
+ * MouseEyes widget anchored top-right. The icon SVG is the same
+ * glyph that ships as the browser favicon. On hover the three
+ * "rasterized" pixel blocks animate in sequence — the logo
+ * demonstrates the tutorial's premise every time you point at it.
+ * ----------------------------------------------------------------- */
+
+@keyframes logo-pixel-pop {
+  0% {
+    transform: scale(0.6);
+    transform-origin: center;
+    opacity: 0.45;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.logo {
+  position: fixed;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 5px 14px 5px 5px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-strong);
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(253, 208, 29, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(22, 22, 30, 0.95) 0%, rgba(10, 10, 16, 0.95) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.logo:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-accent);
+  box-shadow:
+    0 10px 28px -10px rgba(253, 208, 29, 0.45),
+    0 0 0 1px rgba(253, 208, 29, 0.1) inset;
+}
+
+.logo:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.logo:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.logo__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.logo__icon svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.logo__pixel {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* Stagger the pixel blocks on hover so the logo "rasterizes" in
+   front of the user — visual punchline for the whole site. */
+.logo:hover .logo__pixel--1 {
+  animation: logo-pixel-pop 480ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+.logo:hover .logo__pixel--2 {
+  animation: logo-pixel-pop 480ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+.logo:hover .logo__pixel--3 {
+  animation: logo-pixel-pop 480ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.logo__text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: 0.01em;
+  color: var(--color-fg);
+}
+
+.logo__word {
+  color: var(--color-fg);
+}
+
+.logo__word--accent {
+  background: linear-gradient(180deg, #ffe28a 0%, #fdd01d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.logo__arrow {
+  color: var(--color-accent);
+  font-weight: 500;
+  margin: 0 0.05em;
+  transform: translateY(-0.02em);
+}
+
+/* Compact form on narrow viewports — keep the icon, drop the
+   wordmark so the logo doesn't crowd the page on phones. */
+@media (max-width: 520px) {
+  .logo {
+    padding: 4px;
+  }
+  .logo__text {
+    display: none;
+  }
+}
+
+/* -----------------------------------------------------------------
+ * MouseEyes — top-right canvas-drawn eye. Two stacked canvases
+ * (iris + overlay) inside a circular bezel button. The widget eats
+ * its own dog food: the tutorial is about replacing SVG with canvas,
+ * so the page's own decoration is canvas, not SVG.
+ * ----------------------------------------------------------------- */
+
+@keyframes mouse-eyes-pulse {
+  0%, 100% {
+    box-shadow:
+      0 8px 28px -10px rgba(253, 208, 29, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+      0 0 22px -8px rgba(253, 208, 29, 0.22);
+  }
+  50% {
+    box-shadow:
+      0 14px 36px -10px rgba(253, 208, 29, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+      0 0 32px -6px rgba(253, 208, 29, 0.4);
+  }
+}
+
+.mouse-eyes {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-strong);
+  background:
+    radial-gradient(120% 120% at 30% 25%, rgba(253, 208, 29, 0.18), transparent 55%),
+    linear-gradient(180deg, rgba(22, 22, 30, 0.95) 0%, rgba(10, 10, 16, 0.95) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  appearance: none;
+  outline: none;
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 200ms ease,
+    filter 200ms ease;
+  animation: mouse-eyes-pulse 3.8s ease-in-out infinite;
+}
+
+.mouse-eyes:hover {
+  transform: translateY(-1px) scale(1.06);
+  border-color: var(--color-accent);
+  filter: saturate(1.15);
+}
+
+.mouse-eyes:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.mouse-eyes:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 3px var(--color-accent-soft),
+    0 8px 28px -10px rgba(253, 208, 29, 0.45);
+}
+
+.mouse-eyes-stack {
+  position: relative;
+  display: inline-block;
+  width: 84px;
+  height: 84px;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.mouse-eyes-stack canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+@keyframes mouse-eyes-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* The eye widget itself is ~100px tall starting at 1.25rem top. We
+   anchor the bubble at 7.5rem so the bubble's top edge clears the
+   eye's bottom edge, and the arrow sits in the gap between them.
+   The bubble's z-index (52) is intentionally above the eye (50) so
+   the arrow can poke up into the eye's airspace without being
+   clipped if positioning ever changes. */
+.mouse-eyes-bubble {
+  position: fixed;
+  top: 7.5rem;
+  right: 1.25rem;
+  z-index: 52;
+  max-width: 280px;
+  padding: 0.8rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  background: linear-gradient(
+    180deg,
+    rgba(22, 22, 30, 0.98) 0%,
+    rgba(12, 12, 18, 0.98) 100%
+  );
+  box-shadow:
+    0 18px 36px -12px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(253, 208, 29, 0.08) inset;
+  animation: mouse-eyes-bubble-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mouse-eyes-bubble p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-fg);
+}
+
+.mouse-eyes-bubble-arrow {
+  position: absolute;
+  top: -7px;
+  right: 30px;
+  width: 14px;
+  height: 14px;
+  background: rgba(22, 22, 30, 0.98);
+  border-top: 1px solid var(--color-border-strong);
+  border-left: 1px solid var(--color-border-strong);
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mouse-eyes,
+  .mouse-eyes-bubble,
+  .hero-glow,
+  .logo:hover .logo__pixel--1,
+  .logo:hover .logo__pixel--2,
+  .logo:hover .logo__pixel--3 {
+    animation: none !important;
+  }
+}
+
+/* -----------------------------------------------------------------
+ * CodeBlock + syntax highlighter
+ * ----------------------------------------------------------------- */
+
+.code-block {
+  margin: 0;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(253, 208, 29, 0.04), transparent 55%),
+    linear-gradient(180deg, #0b0b14 0%, #08080f 100%);
+  overflow: hidden;
+  text-align: left;
+}
+
+.code-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.7rem 0.45rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 20, 28, 0.85) 0%,
+    rgba(14, 14, 22, 0.85) 100%
+  );
+}
+
+.code-block__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-fg-mute);
+}
+
+.code-block__caption {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-fg-mute);
+}
+
+.code-block__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 6px var(--color-accent);
+}
+
+.code-block__copy {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-strong);
+  background: rgba(20, 20, 28, 0.7);
+  color: var(--color-fg-dim);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
+}
+
+.code-block__copy:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.code-block__copy:active {
+  transform: translateY(1px);
+}
+
+.code-block__copy:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.code-block__copy.is-copied {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: rgb(134, 239, 172);
+}
+
+.code-block__pre {
+  margin: 0;
+  padding: 0.95rem 1rem;
+  font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--color-fg);
+  white-space: pre;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.code-block__pre code {
+  font-family: inherit;
+}
+
+/* Token colors — chosen to harmonize with the gold accent. */
+.hl-com {
+  color: #5f6470;
+  font-style: italic;
+}
+.hl-str {
+  color: #b5e48c;
+}
+.hl-kw {
+  color: #ff8fb1;
+}
+.hl-type {
+  color: #ffe28a;
+}
+.hl-fn {
+  color: #8ccbff;
+}
+.hl-tag {
+  color: #ff9d6b;
+}
+.hl-attr {
+  color: #c9b8ff;
+}
+.hl-num {
+  color: #f0a070;
+}
+.hl-punct {
+  color: #8a8a96;
 }

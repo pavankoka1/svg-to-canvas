@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace with your deploy URL once you ship.
+Sitemap: /sitemap.xml

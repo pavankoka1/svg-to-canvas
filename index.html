@@ -2,13 +2,130 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <title>Booster Canvas — SVG-in-Canvas POC</title>
+    <meta name="theme-color" content="#08080c" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <title>SVG → Canvas · Render thousands of React SVG components without melting the DOM</title>
+
+    <meta
+      name="description"
+      content="A live, step-by-step tutorial for converting any React SVG component into a cached canvas bitmap. Drop your DOM node count by ~8×, ship the same pixels at 60fps, no dependencies."
+    />
+    <meta
+      name="keywords"
+      content="SVG to canvas, React SVG performance, renderToStaticMarkup, canvas rasterization, DOM nodes, ImageBitmap, web performance, React tutorial, react-dom/server, data URL, Image decode"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="SVG → Canvas · A live tutorial" />
+    <meta
+      property="og:description"
+      content="Convert any React SVG component to a cached canvas bitmap. One DOM node per instance, pixel-identical to the SVG, no dependencies."
+    />
+    <meta property="og:site_name" content="SVG → Canvas" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="/og-image.svg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SVG → Canvas tutorial — render thousands of React SVG components without melting the DOM" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SVG → Canvas · A live tutorial" />
+    <meta
+      name="twitter:description"
+      content="Convert any React SVG component to a cached canvas bitmap. One DOM node per instance, pixel-identical to the SVG, no dependencies."
+    />
+    <meta name="twitter:image" content="/og-image.svg" />
+    <meta name="twitter:image:alt" content="SVG → Canvas tutorial cover image" />
+
+    <!-- Prevent mobile auto-detection of phone numbers / addresses -->
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Canonical URL — add once deployed. Example for clarity:
+           <link rel="canonical" href="https://your-domain.example/" />
+         Vite's HTML plugin tries to bundle relative <link href> values
+         as assets at build time, so we leave the literal tag out of
+         the static template and let the deploy step (or a vite plugin)
+         inject it. The sitemap is already discoverable via
+         /sitemap.xml + /robots.txt. -->
+    <link rel="alternate" type="application/xml" title="Sitemap" href="sitemap.xml" />
+
+    <!-- Structured data: Article + HowTo. Helps the page surface as a
+         step-by-step result in search. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "SVG → Canvas · Render thousands of React SVG components without melting the DOM",
+            "description": "A live, step-by-step tutorial for converting any React SVG component into a cached canvas bitmap. Drop DOM node count by ~8×, ship the same pixels at 60fps, no dependencies.",
+            "inLanguage": "en",
+            "proficiencyLevel": "Intermediate",
+            "keywords": "SVG, Canvas, React, performance, renderToStaticMarkup, web performance, DOM, ImageBitmap, rasterization, data URL"
+          },
+          {
+            "@type": "HowTo",
+            "name": "Convert a React SVG component to a cached canvas bitmap",
+            "description": "Use renderToStaticMarkup to serialize a React SVG component, inline its fonts and CSS, decode it through an Image element, and blit the result onto a single canvas.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "name": "Capture the JSX as a string",
+                "text": "Call ReactDOMServer.renderToStaticMarkup on the SVG component to get its markup as a string."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Bridge the SVG-in-img sandbox",
+                "text": "Inject an inline style block with @font-face data URLs and the CSS rules the SVG depends on. The isolated SVG-in-img renderer can't see the parent document's stylesheet."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Make a data URL",
+                "text": "Wrap the SVG string in 'data:image/svg+xml;charset=utf-8,' plus encodeURIComponent of the string."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Decode into an Image",
+                "text": "Assign the data URL to a new Image element and await img.decode() to wait until the SVG is fully rasterized."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Blit onto a canvas",
+                "text": "Use drawImage to paint the decoded Image onto an offscreen HTMLCanvasElement at the target pixel size."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Cache the bitmap",
+                "text": "Key the resulting canvas by (props, pxW, pxH) so subsequent renders return synchronously on warm hits."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Wrap as a React component",
+                "text": "Mirror the source SVG component's prop API on a thin canvas component that asks the cache for a bitmap and drawImages it."
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="padding: 2rem; font-family: system-ui, sans-serif; color: #e7e7ee; background: #08080c;">
+        This tutorial relies on JavaScript to run the live examples.
+        Please enable JS to view it.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

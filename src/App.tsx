@@ -9,6 +9,10 @@ import {
 } from "./booster/svgToCanvas";
 import { loadBoosterFontDataUrl } from "./booster/font";
 import { BoosterCanvas } from "./components/BoosterCanvas";
+import { ConsoleSignature } from "./components/ConsoleSignature";
+import { Logo } from "./components/Logo";
+import { MouseEyes } from "./components/MouseEyes";
+import { Tutorial } from "./components/Tutorial";
 import { useLiveStats } from "./hooks/useLiveStats";
 
 type Renderer = "svg" | "canvas";
@@ -96,45 +100,80 @@ function App() {
   const heroSize = 320;
 
   return (
-    <main className="min-h-screen w-full flex flex-col items-center px-6 py-12 sm:py-16">
+    <main className="min-h-screen w-full flex flex-col items-center px-6 pt-20 sm:pt-24 pb-12 sm:pb-16">
+      <ConsoleSignature />
+      <Logo />
+      <MouseEyes />
       <div className="w-full max-w-5xl flex flex-col items-center text-center">
         <span className="chip">
           <span className="chip-dot" />
-          <code className="font-mono">renderToStaticMarkup</code> → data URL →
-          Image → canvas
+          A tutorial · React SVG → cached canvas bitmaps
         </span>
 
-        <h1 className="mt-6 text-4xl sm:text-5xl font-semibold tracking-tight text-white">
-          Booster <span className="text-[var(--color-gold)]">Canvas</span>
+        <h1 className="mt-6 text-4xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.05]">
+          SVG{" "}
+          <span className="text-[var(--color-gold)] inline-flex items-baseline gap-2">
+            →
+          </span>{" "}
+          <span className="text-[var(--color-gold)]">Canvas</span>
         </h1>
-
-        <p className="mt-4 max-w-2xl text-[var(--color-fg-dim)] leading-relaxed">
-          The same{" "}
-          <code className="font-mono text-sm">&lt;BoosterSvg&gt;</code>{" "}
-          component the game ships powers both sides. On the right, that
-          component is serialized in memory with{" "}
-          <code className="font-mono text-sm">
-            ReactDOMServer.renderToStaticMarkup
-          </code>
-          , wrapped in a{" "}
-          <code className="font-mono text-sm">data:image/svg+xml</code> URL
-          (with the woff2 font base64-embedded), decoded by an{" "}
-          <code className="font-mono text-sm">Image</code>, and blitted
-          onto a single <code className="font-mono text-sm">&lt;canvas&gt;</code>
-          {" "}— one DOM node per booster, pixel-identical to the SVG because
-          the SVG renderer produced the pixels.
+        <p className="mt-3 text-base sm:text-lg text-[var(--color-fg)] max-w-2xl font-medium">
+          Render thousands of React SVG components without melting the
+          DOM.
         </p>
 
+        <p className="mt-5 max-w-2xl text-[var(--color-fg-dim)] leading-relaxed">
+          A live, step-by-step walkthrough of a small but powerful
+          recipe: serialize any React SVG component with{" "}
+          <code className="font-mono text-sm">renderToStaticMarkup</code>,
+          inline whatever fonts and styles it depends on, rasterize the
+          result through{" "}
+          <code className="font-mono text-sm">Image.decode()</code>, and
+          blit the cached bitmap onto a single{" "}
+          <code className="font-mono text-sm">&lt;canvas&gt;</code>. One
+          DOM node per instance, pixel-identical to the SVG because the
+          SVG renderer produced the pixels.
+        </p>
+
+        <p className="mt-3 max-w-2xl text-xs uppercase tracking-[0.18em] text-[var(--color-fg-mute)]">
+          The worked example below is a multiplier badge —{" "}
+          <span className="text-[var(--color-fg-dim)]">
+            gradients, filters, clip paths, masks, custom webfont
+          </span>{" "}
+          — chosen because it stresses every pitfall the recipe has to
+          handle.
+        </p>
+
+        <div className="mt-6 flex items-center gap-3 flex-wrap justify-center">
+          <a href="#tutorial" className="btn btn--primary btn-link">
+            Start the tutorial ↓
+          </a>
+          <a href="#stress-test" className="btn btn-link">
+            See the benchmark →
+          </a>
+        </div>
+
         {/* -------------------- Hero side-by-side -------------------- */}
-        <section className="mt-12 w-full">
+        <section className="mt-14 w-full">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="text-sm uppercase tracking-[0.18em] text-[var(--color-fg-mute)] font-mono">
+              The result · same pixels, two renderers
+            </h2>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-fg-mute)] font-mono">
+              Live · scrub the controls below
+            </span>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <ParityCell title="<svg> · live" hint="The production component, rendered to the DOM.">
+            <ParityCell
+              title="<svg> · 8+ DOM nodes per instance"
+              hint="The original React component, mounted live."
+            >
               <div className="hero-glow" style={{ width: heroSize }}>
                 <Booster value={value} color={color} active={active} isPrefix={isPrefix} />
               </div>
             </ParityCell>
             <ParityCell
-              title="<canvas> · rasterized"
+              title="<canvas> · 1 DOM node per instance"
               hint="renderToStaticMarkup → data URL → Image → drawImage."
             >
               <div className="hero-glow" style={{ width: heroSize }}>
@@ -231,14 +270,32 @@ function App() {
           </div>
         </section>
 
+        {/* -------------------- Tutorial -------------------- */}
+        <Tutorial />
+
         {/* -------------------- Stress test -------------------- */}
-        <section className="mt-20 w-full text-left">
-          <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
-            <h2 className="text-2xl font-semibold tracking-tight text-white">
-              Mass-render stress test
+        <section
+          id="stress-test"
+          className="mt-24 w-full text-left scroll-mt-12"
+        >
+          <div className="flex flex-col items-start gap-2 mb-4">
+            <span className="chip">
+              <span className="chip-dot" />
+              Benchmark · ship-or-skip evidence
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+              Push it · {" "}
+              <span className="text-[var(--color-gold)]">how far does it go?</span>
             </h2>
+            <p className="text-[var(--color-fg-dim)] max-w-2xl">
+              Same artwork, two renderers, up to 5,000 instances. Watch
+              the DOM-node counter, the FPS, and the bitmap-cache size
+              when you flip between them.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-baseline justify-end gap-3 mb-4">
             <span className="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-mute)]">
-              {count.toLocaleString()} boosters · {renderer.toUpperCase()}
+              {count.toLocaleString()} instances · {renderer.toUpperCase()}
             </span>
           </div>
 
@@ -298,15 +355,15 @@ function App() {
                   <button
                     type="button"
                     onClick={handleReseed}
-                    className="flex-1 px-3 py-2 rounded-lg text-sm font-medium text-[var(--color-fg)] bg-[var(--color-bg-elev)] border border-[var(--color-border-strong)] hover:bg-[var(--color-bg-panel)] active:scale-[0.98] transition cursor-pointer"
+                    className="btn btn--sm btn--stretch"
                     title="Force every cell to re-render with a fresh permutation"
                   >
-                    Reseed
+                    ↺ Reseed
                   </button>
                   <button
                     type="button"
                     onClick={handleClearCache}
-                    className="flex-1 px-3 py-2 rounded-lg text-sm font-medium text-[var(--color-fg-dim)] bg-transparent border border-[var(--color-border)] hover:text-[var(--color-fg)] hover:border-[var(--color-border-strong)] active:scale-[0.98] transition cursor-pointer"
+                    className="btn btn--sm btn--ghost btn--stretch"
                     title="Clear the bitmap cache then reseed"
                   >
                     Clear cache
@@ -318,8 +375,9 @@ function App() {
             {count >= 2500 && renderer === "svg" && (
               <p className="mt-4 text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
                 Heads up — rendering {count.toLocaleString()} live SVG
-                boosters means ~{(count * 8).toLocaleString()} DOM nodes.
-                First paint will stall and FPS will tank.
+                instances means ~{(count * 8).toLocaleString()} DOM
+                nodes. First paint will stall and FPS will tank. That's
+                the point.
               </p>
             )}
 
@@ -335,7 +393,7 @@ function App() {
               />
               <Stat
                 label="DOM nodes"
-                hint={`Page total · ${renderer === "svg" ? "~8 nodes/booster" : "1 node/booster"}`}
+                hint={`Page total · ${renderer === "svg" ? "~8 nodes / instance" : "1 node / instance"}`}
                 node={
                   <span ref={domRef} className="tabular">
                     —
@@ -363,7 +421,17 @@ function App() {
             </div>
           </div>
 
+          {/* Keying the container on `renderer` forces React to tear
+              down the entire grid subtree when you flip renderers
+              instead of diffing 5,000 children with different keys
+              under the same parent. Without this, React 19's
+              concurrent renderer may keep the unmounted SVG fiber
+              references alive across the swap and CDT's DOM-node
+              counter (which counts referenced nodes) doesn't drop
+              until GC catches up. With this, every toggle is a clean
+              swap — node count snaps to the new renderer immediately. */}
           <div
+            key={renderer}
             className="mt-6 grid gap-1.5"
             style={{
               gridTemplateColumns: `repeat(auto-fill, minmax(${tileSize + 14}px, 1fr))`,
@@ -412,57 +480,6 @@ function App() {
           </div>
         </section>
 
-        {/* -------------------- How it works -------------------- */}
-        <section className="mt-16 w-full text-left">
-          <details className="w-full text-sm text-[var(--color-fg-dim)] border border-[var(--color-border)] rounded-xl bg-[var(--color-bg-panel)]/60 overflow-hidden">
-            <summary className="cursor-pointer px-5 py-3 select-none hover:bg-[var(--color-bg-elev)]/60 transition text-[var(--color-fg)]">
-              How the canvas renderer works
-            </summary>
-            <div className="px-5 pb-5 pt-1 space-y-3 leading-relaxed">
-              <p>
-                The same{" "}
-                <code className="font-mono">&lt;BoosterSvg&gt;</code>{" "}
-                component the game ships in production is composed in memory
-                with concrete props (label, gradients, paints, filter ids)
-                and handed to{" "}
-                <code className="font-mono">
-                  ReactDOMServer.renderToStaticMarkup
-                </code>
-                . That returns a self-contained SVG string.
-              </p>
-              <p>
-                Before turning the string into a data URL we splice in two
-                things: explicit <code className="font-mono">width</code>{" "}
-                and <code className="font-mono">height</code> attributes on
-                the <code className="font-mono">&lt;svg&gt;</code> (so the
-                rasterizer paints at the target resolution instead of the
-                32×25 viewBox), and an inline{" "}
-                <code className="font-mono">&lt;style&gt;</code> block
-                containing the woff2 font as a base64{" "}
-                <code className="font-mono">@font-face</code> plus the class
-                rules from <code className="font-mono">Booster.module.css</code>
-                . SVG-in-img runs in an isolated context that can't see the
-                document's own stylesheet or webfonts, so this inlining is
-                what makes the rasterized result match the live one.
-              </p>
-              <p>
-                The string is{" "}
-                <code className="font-mono">encodeURIComponent</code>'d into
-                a <code className="font-mono">data:image/svg+xml</code> URL,
-                handed to a new <code className="font-mono">Image</code>,
-                awaited via <code className="font-mono">img.decode()</code>,
-                and drawn into an offscreen{" "}
-                <code className="font-mono">HTMLCanvasElement</code>. That
-                canvas is cached by{" "}
-                <em>(value, color, active, isPrefix, pixelWidth, pixelHeight)</em>
-                . Every visible{" "}
-                <code className="font-mono">&lt;BoosterCanvas&gt;</code>{" "}
-                then just <code className="font-mono">drawImage</code>s the
-                cached bitmap.
-              </p>
-            </div>
-          </details>
-        </section>
       </div>
     </main>
   );
